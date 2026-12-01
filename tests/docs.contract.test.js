@@ -27,7 +27,7 @@ test('las operaciones están organizadas por los seis módulos reales', () => {
     assert.ok(names.includes(name));
     assert.ok(getOperations().some(({ operation }) => operation.tags.includes(name)));
   }
-  assert.equal(getOperations().length, 27);
+  assert.equal(getOperations().length, 32);
 });
 
 test('los paths y métodos documentados coinciden con los routers Express', async () => {
