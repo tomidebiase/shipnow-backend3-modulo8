@@ -18,7 +18,8 @@ export const ALLOWED_MIME_TYPES = Object.freeze({
 
 const relativeDirectories = Object.freeze({
   user: path.join('users', 'documents'),
-  delivery: path.join('deliveries', 'proofs')
+  delivery: path.join('deliveries', 'proofs'),
+  order: path.join('orders', 'proofs')
 });
 
 export const getRelativeUploadPath = (category, filename) => path.posix.join(
@@ -68,3 +69,5 @@ const createUpload = (category, maxFields) => {
 
 export const uploadUserDocument = createUpload('user', 1);
 export const uploadDeliveryProof = createUpload('delivery', 0);
+
+export const uploadOrderProof = createUpload('order', 0);

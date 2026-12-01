@@ -60,6 +60,7 @@ export const schemas = {
       totalAmount: { type: 'number', minimum: 0 },
       status: { type: 'string', enum: Object.values(ORDER_STATUS) },
       priority: { type: 'string', enum: Object.values(ORDER_PRIORITY) },
+      proofs: { type: 'array', items: { $ref: '#/components/schemas/ArchivoMetadatos' } },
       createdAt: { type: 'string', format: 'date-time' },
       updatedAt: { type: 'string', format: 'date-time' }
     }

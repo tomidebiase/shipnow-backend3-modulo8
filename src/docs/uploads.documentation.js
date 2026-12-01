@@ -26,7 +26,7 @@ export const uploadSchemas = {
       relativePath: { type: 'string', example: 'users/documents/32d89cda-f2ae-44ba-aa77-2d304cce9991.pdf' },
       mimeType: { type: 'string', enum: Object.keys(ALLOWED_MIME_TYPES) },
       size: { type: 'integer', minimum: 1, maximum: FILE_MAX_BYTES },
-      documentType: { type: 'string', enum: [...DOCUMENT_TYPES, 'delivery_proof'] },
+      documentType: { type: 'string', enum: [...DOCUMENT_TYPES, 'delivery_proof', 'order_proof'] },
       uploadedAt: { type: 'string', format: 'date-time' }
     }
   }
@@ -87,6 +87,20 @@ export const uploadPaths = {
         '500': error('FILE_SAVE_FAILED o INTERNAL_ERROR'),
         '503': error('DATABASE_UNAVAILABLE')
       }
+    }
+  }
+};
+
+uploadPaths['/api/orders/{id}/proofs'] = {
+  post: {
+    ...uploadPaths['/api/deliveries/{id}/proofs'].post,
+    tags: ['Orders'],
+    summary: 'Subir comprobante de envío',
+    description: 'Guarda el archivo en uploads/orders/proofs y sus metadatos en el pedido.',
+    responses: {
+      ...uploadPaths['/api/deliveries/{id}/proofs'].post.responses,
+      '201': { description: 'Envío actualizado con comprobante', content: json(success('Pedido')) },
+      '404': error('ORDER_NOT_FOUND')
     }
   }
 };

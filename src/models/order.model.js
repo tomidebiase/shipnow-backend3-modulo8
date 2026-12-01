@@ -1,12 +1,15 @@
 import mongoose from 'mongoose';
 import { ORDER_STATUS, ORDER_PRIORITY } from '../constants/index.js';
 
+import { fileMetadataSchema } from './file-metadata.schema.js';
+
 const orderSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     description: { type: String, required: true, trim: true },
     deliveryAddress: { type: String, required: true, trim: true },
     totalAmount: { type: Number, required: true, min: 0 },
+    proofs: { type: [fileMetadataSchema], default: [] },
     status: {
       type: String,
       enum: Object.values(ORDER_STATUS),
