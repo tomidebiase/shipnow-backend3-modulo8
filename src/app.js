@@ -16,7 +16,8 @@ const app = express();
 
 app.use(requestLogger);
 app.use('/api/health', healthRouter);
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
 
 app.use('/api/products', productsRouter);
 app.use('/api/users', usersRouter);

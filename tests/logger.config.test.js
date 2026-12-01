@@ -37,7 +37,7 @@ test('la rotación limita el tamaño y la cantidad de archivos', () => {
   assert.equal(LOG_ROTATION.tailable, true);
 });
 
-test('desarrollo registra debug y producción restringe la consola a info', async () => {
+test('la consola solo se habilita en desarrollo', async () => {
   const dev = makeLogger({ nodeEnv: 'development', consoleEnabled: true });
   const prod = makeLogger({ nodeEnv: 'production', consoleEnabled: true });
 
@@ -45,7 +45,7 @@ test('desarrollo registra debug y producción restringe la consola a info', asyn
     const consoleDev = dev.logger.transports.find(transport => transport instanceof winston.transports.Console);
     const consoleProd = prod.logger.transports.find(transport => transport instanceof winston.transports.Console);
     assert.equal(consoleDev.level, 'debug');
-    assert.equal(consoleProd.level, 'info');
+    assert.equal(consoleProd, undefined);
   } finally {
     await Promise.all([closeLogger(dev.logger), closeLogger(prod.logger)]);
     rmSync(dev.directory, { recursive: true, force: true });
@@ -82,6 +82,19 @@ test('el archivo de errores conserva límites de rotación configurados', async 
     assert.equal(fileTransport.maxFiles, LOG_ROTATION.maxFiles);
     assert.equal(fileTransport.tailable, LOG_ROTATION.tailable);
     await closeLogger(logger);
+  } finally {
+    logger.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('combined.log conserva la actividad general y los errores', async () => {
+  const { logger, directory } = makeLogger({ nodeEnv: 'development', consoleLevel: 'debug' });
+  try {
+    for (const level of Object.keys(LOG_LEVELS)) logger.log(level, 'Evento ' + level);
+    await closeLogger(logger);
+    const content = readFileSync(path.join(directory, 'combined.log'), 'utf8');
+    for (const level of Object.keys(LOG_LEVELS)) assert.ok(content.includes('Evento ' + level));
   } finally {
     logger.close();
     rmSync(directory, { recursive: true, force: true });

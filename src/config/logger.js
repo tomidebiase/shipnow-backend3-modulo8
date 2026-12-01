@@ -32,7 +32,7 @@ const outputFormat = winston.format.combine(
 export const createAppLogger = ({
   nodeEnv = process.env.NODE_ENV ?? 'development',
   logDir = path.join(projectRoot, 'logs'),
-  consoleEnabled = nodeEnv !== 'test',
+  consoleEnabled = nodeEnv === 'development',
   consoleLevel = process.env.LOG_LEVEL ?? (nodeEnv === 'production' ? 'info' : 'debug'),
   maxsize = LOG_ROTATION.maxsize,
   maxFiles = LOG_ROTATION.maxFiles
@@ -46,10 +46,17 @@ export const createAppLogger = ({
       maxsize,
       maxFiles,
       tailable: true
+    }),
+    new winston.transports.File({
+      filename: path.join(logDir, 'combined.log'),
+      level: consoleLevel,
+      maxsize,
+      maxFiles,
+      tailable: true
     })
   ];
 
-  if (consoleEnabled) {
+  if (nodeEnv === 'development' && consoleEnabled) {
     transports.unshift(new winston.transports.Console({
       level: consoleLevel
     }));
