@@ -7,6 +7,7 @@ export const ERROR_DICTIONARY = Object.freeze({
   INVALID_MOCK_QUANTITY: defineError(400, 'La cantidad de datos simulados es inválida'),
   INVALID_MOCK_DATA: defineError(400, 'Los parámetros de mocking son inválidos'),
   INVALID_ORDER_STATUS: defineError(400, 'El estado del pedido no es válido'),
+  ORDER_CONFLICT: defineError(409, 'El envío no puede modificarse o eliminarse en su estado actual o con relaciones asociadas'),
   INVALID_ORDER_PRIORITY: defineError(400, 'La prioridad del pedido no es válida'),
   PAYLOAD_TOO_LARGE: defineError(413, 'La petición supera el tamaño permitido'),
   FILE_REQUIRED: defineError(400, 'Es obligatorio enviar un archivo en el campo file'),

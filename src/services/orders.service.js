@@ -5,6 +5,7 @@ import { logger } from '../config/logger.js';
 import { ORDER_STATUS, ORDER_PRIORITY, USER_ROLES } from '../constants/index.js';
 import { assertValidObjectId } from '../utils/object-id.js';
 import {
+  DomainError,
   InvalidInputError,
   InvalidOrderStatusError,
   OrderNotFoundError,
@@ -91,6 +92,51 @@ export const createOrdersService = (repository, { userRepository = usersReposito
     const order = await repository.create(normalized);
     logger.info('Pedido creado', { orderId: order._id?.toString(), userId: normalized.user });
     return order;
+  },
+
+  async updateDetails(id, data) {
+    assertValidObjectId(id);
+    ensureObject(data, ['description', 'deliveryAddress', 'totalAmount', 'priority']);
+    if (!Object.keys(data).length) throw new InvalidInputError('No se enviaron campos para actualizar');
+    const changes = {};
+    for (const field of ['description', 'deliveryAddress']) {
+      if (Object.hasOwn(data, field)) changes[field] = requiredText(data[field], field);
+    }
+    if (Object.hasOwn(data, 'totalAmount')) {
+      if (typeof data.totalAmount !== 'number' || !Number.isFinite(data.totalAmount) || data.totalAmount < 0) {
+        throw new InvalidInputError('El importe debe ser un número mayor o igual a cero');
+      }
+      changes.totalAmount = data.totalAmount;
+    }
+    if (Object.hasOwn(data, 'priority')) changes.priority = assertValidOrderPriority(data.priority);
+    const existing = await repository.findById(id);
+    if (!existing) throw new OrderNotFoundError();
+    if (existing.status !== ORDER_STATUS.PENDING || await repository.hasDelivery(id)) throw new DomainError('ORDER_CONFLICT');
+    const updated = await repository.updateDetails(id, changes);
+    if (!updated) throw new DomainError('ORDER_CONFLICT');
+    logger.info('Datos de envío actualizados', { orderId: id });
+    return updated;
+  },
+
+  async remove(id) {
+    assertValidObjectId(id);
+    const existing = await repository.findById(id);
+    if (!existing) throw new OrderNotFoundError();
+    if (![ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(existing.status) || existing.proofs?.length || await repository.hasDelivery(id)) {
+      throw new DomainError('ORDER_CONFLICT');
+    }
+    if (!await repository.removeUnlinked(id)) throw new DomainError('ORDER_CONFLICT');
+    logger.info('Envío eliminado', { orderId: id });
+  },
+
+  async tracking(id) {
+    assertValidObjectId(id);
+    const order = await repository.findById(id);
+    if (!order) throw new OrderNotFoundError();
+    const delivery = await repository.findDelivery(id);
+    return { orderId: order._id, status: order.status, updatedAt: order.updatedAt, delivery: delivery ? {
+      trackingCode: delivery.trackingCode, status: delivery.status, updatedAt: delivery.updatedAt
+    } : null };
   },
 
   async updateStatus(id, data) {

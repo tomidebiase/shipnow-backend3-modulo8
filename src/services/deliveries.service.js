@@ -16,6 +16,12 @@ export const createDeliveriesService = (repository) => ({
     }
     return paginateItems(await repository.findAll(filters, pagination), pagination);
   },
+  async tracking(code) {
+    if (typeof code !== 'string' || !/^[A-Za-z0-9-]{1,80}$/.test(code)) throw new InvalidInputError('Código de tracking inválido');
+    const delivery = await repository.findByTrackingCode(code.toUpperCase());
+    if (!delivery) throw new DeliveryNotFoundError();
+    return delivery;
+  },
   async getById(id) {
     assertValidObjectId(id);
     const delivery = await repository.findById(id);

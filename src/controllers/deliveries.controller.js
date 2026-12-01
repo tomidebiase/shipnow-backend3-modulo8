@@ -17,3 +17,9 @@ export const getDeliveryById = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getDeliveryTracking = async (req, res, next) => {
+  try {
+    res.status(200).json({ status: 'success', payload: await deliveriesService.tracking(req.params.code) });
+  } catch (error) { next(error); }
+};

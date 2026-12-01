@@ -9,6 +9,9 @@ export const deliveriesRepository = {
       .limit(limit + 1)
       .lean();
   },
+  findByTrackingCode(trackingCode) {
+    return DeliveryModel.findOne({ trackingCode }).select('order status trackingCode updatedAt').lean();
+  },
   findById(id) {
     return DeliveryModel.findById(id).lean();
   }
