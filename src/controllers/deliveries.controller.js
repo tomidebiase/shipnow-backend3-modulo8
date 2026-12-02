@@ -23,3 +23,15 @@ export const getDeliveryTracking = async (req, res, next) => {
     res.status(200).json({ status: 'success', payload: await deliveriesService.tracking(req.params.code) });
   } catch (error) { next(error); }
 };
+
+export const createDelivery = async (req, res, next) => {
+  try {
+    res.status(201).json({ status: 'success', payload: await deliveriesService.create(req.body) });
+  } catch (error) { next(error); }
+};
+
+export const updateDeliveryStatus = async (req, res, next) => {
+  try {
+    res.status(200).json({ status: 'success', payload: await deliveriesService.updateStatus(req.params.id, req.body) });
+  } catch (error) { next(error); }
+};
