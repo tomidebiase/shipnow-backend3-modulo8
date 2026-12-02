@@ -61,6 +61,8 @@ test('el paquete mantiene las relaciones entre usuarios, pedidos y entregas', ()
   for (const delivery of bundle.deliveries) {
     const order = bundle.orders.find(item => item._id === delivery.order);
     assert.equal(order.status, expectedStatus[delivery.status]);
+    assert.equal(order.trackingCode, delivery.trackingCode);
+    assert.match(order.trackingCode, /^SN-[A-F0-9]{24}$/);
     if (delivery.status === DELIVERY_STATUS.PENDING) {
       assert.equal(delivery.courier, null);
     } else {

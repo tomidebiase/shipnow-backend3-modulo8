@@ -48,7 +48,7 @@ En PowerShell, reemplazar el comando cp por `Copy-Item .env.example .env`. Para 
 | UPLOADS_DIR | Ruta absoluta opcional; por defecto uploads/ | (vacío) |
 | EXTERNAL_SERVICE_URL | URL HTTP(S) opcional; HTTPS en producción | (vacío) |
 
-Los archivos .env reales no se versionan. Se incluyen ejemplos de desarrollo, test y producción. Configurar una URI propia sin publicar credenciales.
+La lectura de variables está centralizada en config/runtime-env.js y su validación de arranque en config/env.config.js. Los archivos .env reales no se versionan. Se incluyen ejemplos de desarrollo, test y producción. Configurar una URI propia sin publicar credenciales.
 
 ## Documentación y endpoints
 
@@ -64,9 +64,11 @@ OpenAPI JSON: http://localhost:3000/api/docs/openapi.json
 | GET, POST | /api/orders | Listar y crear envíos |
 | GET, PATCH, DELETE | /api/orders/:id | Consultar, editar o eliminar envío |
 | PATCH | /api/orders/:id/status | Transición de estado |
-| GET | /api/orders/:id/tracking | Seguimiento del envío |
+| GET | /api/orders/:id/tracking | Seguimiento por ID |
+| GET | /api/orders/tracking/:code | Seguimiento por código único |
 | POST | /api/orders/:id/proofs | Adjuntar comprobante |
-| GET | /api/deliveries | Listar entregas |
+| GET, POST | /api/deliveries | Listar y crear entregas |
+| PATCH | /api/deliveries/:id/status | Asignar repartidor y actualizar estado |
 | GET | /api/deliveries/:id | Consultar entrega |
 | GET | /api/deliveries/tracking/:code | Seguimiento por código |
 | POST | /api/deliveries/:id/proofs | Adjuntar comprobante |
@@ -81,11 +83,12 @@ Los listados de usuarios, pedidos y entregas admiten page y limit (20 por defect
 ### Flujo de envío
 
 1. Crear un usuario (rol user por defecto).
-2. Crear un pedido con user, description, deliveryAddress, totalAmount y priority opcional. El estado inicial es pending.
+2. Crear un pedido con user, description, deliveryAddress, totalAmount y priority opcional. El estado inicial es pending y se genera automáticamente un trackingCode único basado en su ObjectId.
 3. Consultar el envío por ID. Editar los datos con PATCH mientras esté pendiente y no tenga entrega asociada.
 4. Actualizar su estado mediante PATCH /api/orders/:id/status: pending → confirmed → in_transit → delivered. Se admite cancelar desde los estados no terminales; las transiciones inválidas devuelven 400.
-5. Consultar tracking por ID; si existe una entrega asociada, incluye su código y estado. Las entregas generadas mediante mocks pueden consultarse también por trackingCode; el módulo de entregas conserva su alcance de consulta y comprobantes.
-6. Un envío pendiente o cancelado puede eliminarse únicamente si no tiene entrega asociada ni comprobantes. Si no cumple estas condiciones, se devuelve 409. No se altera el estado de pedidos vinculados a entregas ya existentes.
+5. Consultar tracking por ID o por el código retornado al crear el envío; si existe una entrega asociada, incluye su código y estado. Para crear la entrega, enviar { "order": "ID_DEL_PEDIDO" } a POST /api/deliveries mientras el pedido esté pendiente. El código del envío se reutiliza en la entrega.
+6. Asignar un repartidor existente mediante PATCH /api/deliveries/:id/status con { "status": "assigned", "courier": "ID_REPARTIDOR" }. Luego pasar a in_transit y delivered; assigned e in_transit permiten failed. Los estados del pedido se sincronizan con los de la entrega. En desarrollo, POST /api/mocks/seed/all?qty=2 permite disponer de repartidores de prueba; en producción se presupone que los repartidores fueron provisionados por un administrador de la base de datos, sin habilitar cambios de roles desde la API pública.
+7. Un envío pendiente o cancelado puede eliminarse únicamente si no tiene entrega asociada ni comprobantes. Si no cumple estas condiciones, se devuelve 409. Los pedidos vinculados a una entrega solo cambian de estado a través de la entrega. Tampoco se pueden eliminar usuarios con pedidos, entregas o documentos asociados (409). Las actualizaciones de entrega y pedido usan filtros de estado y una compensación ante errores; el MongoDB local funciona en modo standalone, sin transacciones multidocumento. El proyecto no promete atomicidad distribuida.
 
 ### Mocks, errores y logs
 
