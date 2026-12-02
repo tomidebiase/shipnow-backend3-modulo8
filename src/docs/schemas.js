@@ -55,11 +55,13 @@ export const schemas = {
     properties: {
       _id: objectId,
       user: { ...objectId, description: 'ID del usuario propietario del pedido' },
+      trackingCode: { type: 'string', pattern: '^SN-[A-F0-9]{24}$', description: 'Código generado automáticamente a partir del identificador del envío' },
       description: field('Descripción del pedido'),
       deliveryAddress: field('Dirección de entrega'),
       totalAmount: { type: 'number', minimum: 0 },
       status: { type: 'string', enum: Object.values(ORDER_STATUS) },
       priority: { type: 'string', enum: Object.values(ORDER_PRIORITY) },
+      proofs: { type: 'array', items: { $ref: '#/components/schemas/ArchivoMetadatos' } },
       createdAt: { type: 'string', format: 'date-time' },
       updatedAt: { type: 'string', format: 'date-time' }
     }

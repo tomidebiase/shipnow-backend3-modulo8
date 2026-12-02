@@ -1,3 +1,4 @@
+import { runtimeEnv } from '../config/runtime-env.js';
 import { logger } from '../config/logger.js';
 import { DomainError } from '../errors/domain-errors.js';
 
@@ -11,7 +12,7 @@ const sampleMessages = Object.freeze({
 });
 
 export const testLogger = () => {
-  if (process.env.NODE_ENV === 'production') {
+  if (runtimeEnv.isProduction) {
     throw new DomainError('LOGGER_TEST_DISABLED');
   }
 

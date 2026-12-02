@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { trackingCodeFor } from '../utils/tracking-code.js';
 import { USER_ROLES, ORDER_STATUS, ORDER_PRIORITY, DELIVERY_STATUS } from '../constants/index.js';
 
 const firstNames = ['Ana', 'Luis', 'Sofía', 'Martín', 'Camila', 'Diego', 'Lucía', 'Pedro'];
@@ -69,6 +70,7 @@ export const generateMockBundle = (qty) => {
     const orderId = newId();
     const order = {
       _id: orderId,
+      trackingCode: trackingCodeFor(orderId),
       user: customers[index]._id,
       description: `Pedido de prueba ${index + 1}`,
       deliveryAddress: `${streets[index % streets.length]} ${100 + index}`,
@@ -83,7 +85,7 @@ export const generateMockBundle = (qty) => {
         ? null
         : couriers[index % couriers.length]._id,
       status: deliveryStatus,
-      trackingCode: `SN-${token.toUpperCase()}-${index + 1}`
+      trackingCode: trackingCodeFor(orderId)
     };
     orders.push(order);
     deliveries.push(delivery);

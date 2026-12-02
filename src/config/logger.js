@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { runtimeEnv } from './runtime-env.js';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,10 +30,10 @@ const outputFormat = winston.format.combine(
 );
 
 export const createAppLogger = ({
-  nodeEnv = process.env.NODE_ENV ?? 'development',
+  nodeEnv = runtimeEnv.nodeEnv,
   logDir = path.join(projectRoot, 'logs'),
-  consoleEnabled = nodeEnv !== 'test',
-  consoleLevel = process.env.LOG_LEVEL ?? (nodeEnv === 'production' ? 'info' : 'debug'),
+  consoleEnabled = nodeEnv === 'development',
+  consoleLevel = runtimeEnv.logLevel(nodeEnv),
   maxsize = LOG_ROTATION.maxsize,
   maxFiles = LOG_ROTATION.maxFiles
 } = {}) => {
@@ -46,10 +46,17 @@ export const createAppLogger = ({
       maxsize,
       maxFiles,
       tailable: true
+    }),
+    new winston.transports.File({
+      filename: path.join(logDir, 'combined.log'),
+      level: consoleLevel,
+      maxsize,
+      maxFiles,
+      tailable: true
     })
   ];
 
-  if (consoleEnabled) {
+  if (nodeEnv === 'development' && consoleEnabled) {
     transports.unshift(new winston.transports.Console({
       level: consoleLevel
     }));

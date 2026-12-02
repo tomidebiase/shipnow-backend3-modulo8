@@ -1,4 +1,5 @@
 import express from 'express';
+import { runtimeEnv } from './config/runtime-env.js';
 import productsRouter from './routes/products.router.js';
 import usersRouter from './routes/users.router.js';
 import mocksRouter from './routes/mocks.router.js';
@@ -16,14 +17,15 @@ const app = express();
 
 app.use(requestLogger);
 app.use('/api/health', healthRouter);
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
 
 app.use('/api/products', productsRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/mocks', mocksRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/deliveries', deliveriesRouter);
-const publicDocs = (_req, _res, next) => process.env.ENABLE_SWAGGER === 'false' ? next(new RouteNotFoundError()) : next();
+const publicDocs = (_req, _res, next) => !runtimeEnv.swaggerEnabled ? next(new RouteNotFoundError()) : next();
 app.get('/api/docs/openapi.json', publicDocs, (req, res) => res.status(200).json(openapiSpec));
 app.use('/api/docs', publicDocs, swaggerUi.serve, swaggerUi.setup(openapiSpec, { explorer: true }));
 app.use('/api/logger', loggerRouter);

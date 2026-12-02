@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import UserModel from '../models/user.model.js';
+import OrderModel from '../models/order.model.js';
+import DeliveryModel from '../models/delivery.model.js';
 
 const detailProjection = 'firstName lastName email role documents createdAt updatedAt';
 const listProjection = 'firstName lastName email role createdAt updatedAt';
@@ -35,8 +37,13 @@ export const usersRepository = {
       .lean();
   },
 
+  async hasRelations(id) {
+    const [order, delivery] = await Promise.all([OrderModel.exists({ user: id }), DeliveryModel.exists({ courier: id })]);
+    return Boolean(order || delivery);
+  },
+
   async deleteById(id) {
     if (!mongoose.isValidObjectId(id)) return null;
-    return UserModel.findByIdAndDelete(id).select(detailProjection).lean();
+    return UserModel.findOneAndDelete({ _id: id, 'documents.0': { $exists: false } }).select(detailProjection).lean();
   }
 };

@@ -29,7 +29,7 @@ export const orderSchemas = {
       totalAmount: { type: 'number', minimum: 0 },
       priority: { type: 'string', enum: Object.values(ORDER_PRIORITY), default: ORDER_PRIORITY.NORMAL }
     },
-    description: 'El pedido se crea siempre con status pending. No se permite enviar status.'
+    description: 'El pedido se crea siempre con status pending y genera automáticamente trackingCode. No se permite enviar status ni trackingCode.'
   },
   PedidoActualizarEstado: {
     type: 'object',

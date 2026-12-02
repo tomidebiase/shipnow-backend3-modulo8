@@ -2,12 +2,12 @@ import { open, unlink, rename, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { uploadsRepository } from '../repositories/uploads.repository.js';
 import { assertValidObjectId } from '../utils/object-id.js';
-import { DomainError, UserNotFoundError, DeliveryNotFoundError } from '../errors/domain-errors.js';
+import { DomainError, UserNotFoundError, DeliveryNotFoundError, OrderNotFoundError } from '../errors/domain-errors.js';
 import { logger } from '../config/logger.js';
 import { DOCUMENT_TYPES, UPLOADS_ROOT, getRelativeUploadPath } from '../config/uploads.config.js';
 
-const exists = (repository, kind) => kind === 'user' ? repository.getUser : repository.getDelivery;
-const notFound = kind => kind === 'user' ? new UserNotFoundError() : new DeliveryNotFoundError();
+const exists = (repository, kind) => kind === 'user' ? repository.getUser : kind === 'order' ? repository.getOrder : repository.getDelivery;
+const notFound = kind => kind === 'user' ? new UserNotFoundError() : kind === 'order' ? new OrderNotFoundError() : new DeliveryNotFoundError();
 
 export const createUploadsService = (repository = uploadsRepository) => ({
   async ensureEntity(kind, id) {
@@ -30,7 +30,7 @@ export const createUploadsService = (repository = uploadsRepository) => ({
         documentType = fields.documentType;
       } else {
         if (fieldNames.length !== 0) throw new DomainError('FILE_FIELD_INVALID');
-        documentType = 'delivery_proof';
+        documentType = kind === 'order' ? 'order_proof' : 'delivery_proof';
       }
       const header = Buffer.alloc(8);
       const handle = await open(file.path, 'r');
@@ -69,7 +69,7 @@ export const createUploadsService = (repository = uploadsRepository) => ({
       };
       const entity = kind === 'user'
         ? await repository.appendUserDocument(id, metadata)
-        : await repository.appendDeliveryProof(id, metadata);
+        : kind === 'order' ? await repository.appendOrderProof(id, metadata) : await repository.appendDeliveryProof(id, metadata);
       if (!entity) throw notFound(kind);
       saved = true;
       logger.info('Archivo asociado a entidad', { entityType: kind, entityId: id, documentType, size: file.size });

@@ -1,4 +1,5 @@
 import multer from 'multer';
+import { runtimeEnv } from './runtime-env.js';
 import path from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -7,7 +8,7 @@ import { logger } from './logger.js';
 import { DomainError } from '../errors/domain-errors.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-export const UPLOADS_ROOT = path.resolve(process.env.UPLOADS_DIR ?? path.join(root, 'uploads'));
+export const UPLOADS_ROOT = path.resolve(runtimeEnv.uploadsDir || path.join(root, 'uploads'));
 export const FILE_MAX_BYTES = 5 * 1024 * 1024;
 export const DOCUMENT_TYPES = Object.freeze(['identity', 'license', 'other']);
 export const ALLOWED_MIME_TYPES = Object.freeze({
@@ -18,7 +19,8 @@ export const ALLOWED_MIME_TYPES = Object.freeze({
 
 const relativeDirectories = Object.freeze({
   user: path.join('users', 'documents'),
-  delivery: path.join('deliveries', 'proofs')
+  delivery: path.join('deliveries', 'proofs'),
+  order: path.join('orders', 'proofs')
 });
 
 export const getRelativeUploadPath = (category, filename) => path.posix.join(
@@ -68,3 +70,5 @@ const createUpload = (category, maxFields) => {
 
 export const uploadUserDocument = createUpload('user', 1);
 export const uploadDeliveryProof = createUpload('delivery', 0);
+
+export const uploadOrderProof = createUpload('order', 0);

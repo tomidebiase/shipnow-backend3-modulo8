@@ -35,3 +35,28 @@ export const updateOrderStatus = async (req, res, next) => {
     next(error);
   }
 };
+
+export const updateOrder = async (req, res, next) => {
+  try {
+    res.status(200).json({ status: 'success', payload: await ordersService.updateDetails(req.params.id, req.body) });
+  } catch (error) { next(error); }
+};
+
+export const deleteOrder = async (req, res, next) => {
+  try {
+    await ordersService.remove(req.params.id);
+    res.sendStatus(204);
+  } catch (error) { next(error); }
+};
+
+export const getOrderTracking = async (req, res, next) => {
+  try {
+    res.status(200).json({ status: 'success', payload: await ordersService.tracking(req.params.id) });
+  } catch (error) { next(error); }
+};
+
+export const getOrderTrackingByCode = async (req, res, next) => {
+  try {
+    res.status(200).json({ status: 'success', payload: await ordersService.trackingByCode(req.params.code) });
+  } catch (error) { next(error); }
+};

@@ -21,13 +21,13 @@ test('OpenAPI 3 con título, versión, servidor local y propósito', () => {
   assert.ok(openapiSpec.servers.some(server => server.url === 'http://localhost:3000'));
 });
 
-test('las operaciones están organizadas por los seis módulos reales', () => {
+test('las operaciones están organizadas por los siete módulos reales', () => {
   const names = openapiSpec.tags.map(tag => tag.name);
   for (const name of ['Health', 'Users', 'Orders', 'Deliveries', 'Mocks', 'Logger', 'Products']) {
     assert.ok(names.includes(name));
     assert.ok(getOperations().some(({ operation }) => operation.tags.includes(name)));
   }
-  assert.equal(getOperations().length, 27);
+  assert.equal(getOperations().length, 35);
 });
 
 test('los paths y métodos documentados coinciden con los routers Express', async () => {
@@ -56,7 +56,7 @@ test('los paths y métodos documentados coinciden con los routers Express', asyn
 
 test('las referencias de schemas apuntan a definiciones existentes', () => {
   const names = Object.keys(openapiSpec.components.schemas);
-  for (const required of ['Usuario', 'Pedido', 'Entrega', 'ItemPedido', 'Error', 'RespuestaExitosa']) {
+  for (const required of ['Usuario', 'Pedido', 'Envio', 'Entrega', 'ItemPedido', 'Error', 'RespuestaExitosa']) {
     assert.ok(names.includes(required));
   }
   const seen = new Set();
@@ -130,12 +130,14 @@ test('el logger se documenta como herramienta interna restringida en producción
   assert.ok(op.responses['403']);
 });
 
-test('Swagger documenta la creación de pedidos sin inventar creación de entregas', () => {
+test('Swagger documenta la creación de pedidos y el flujo real de entregas', () => {
   assert.ok(openapiSpec.paths['/api/orders'].post);
   assert.ok(openapiSpec.paths['/api/orders'].get);
   assert.ok(openapiSpec.paths['/api/orders/{id}/status'].patch);
   assert.ok(openapiSpec.paths['/api/deliveries'].get);
-  assert.ok(!openapiSpec.paths['/api/deliveries'].post);
+  assert.ok(openapiSpec.paths['/api/deliveries'].post);
+  assert.ok(openapiSpec.paths['/api/deliveries/{id}/status'].patch);
+  assert.ok(openapiSpec.paths['/api/orders/tracking/{code}'].get);
   assert.ok(!openapiSpec.paths['/api/orders/{id}'].post);
   assert.ok(!openapiSpec.paths['/api/deliveries/{id}'].post);
   assert.match(openapiSpec.components.schemas.ItemPedido.description, /futura/);
