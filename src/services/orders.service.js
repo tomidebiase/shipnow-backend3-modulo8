@@ -3,6 +3,7 @@ import { parsePagination, paginateItems } from '../utils/pagination.js';
 import { usersRepository } from '../repositories/users.repository.js';
 import { logger } from '../config/logger.js';
 import { ORDER_STATUS, ORDER_PRIORITY, USER_ROLES } from '../constants/index.js';
+import { trackingCodeFor, orderIdFromTrackingCode } from '../utils/tracking-code.js';
 import { assertValidObjectId } from '../utils/object-id.js';
 import {
   DomainError,
@@ -129,12 +130,16 @@ export const createOrdersService = (repository, { userRepository = usersReposito
     logger.info('Envío eliminado', { orderId: id });
   },
 
+  async trackingByCode(code) {
+    return this.tracking(orderIdFromTrackingCode(code));
+  },
+
   async tracking(id) {
     assertValidObjectId(id);
     const order = await repository.findById(id);
     if (!order) throw new OrderNotFoundError();
     const delivery = await repository.findDelivery(id);
-    return { orderId: order._id, status: order.status, updatedAt: order.updatedAt, delivery: delivery ? {
+    return { orderId: order._id, trackingCode: trackingCodeFor(order._id), status: order.status, updatedAt: order.updatedAt, delivery: delivery ? {
       trackingCode: delivery.trackingCode, status: delivery.status, updatedAt: delivery.updatedAt
     } : null };
   },

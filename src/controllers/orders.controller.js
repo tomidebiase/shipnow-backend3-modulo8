@@ -54,3 +54,9 @@ export const getOrderTracking = async (req, res, next) => {
     res.status(200).json({ status: 'success', payload: await ordersService.tracking(req.params.id) });
   } catch (error) { next(error); }
 };
+
+export const getOrderTrackingByCode = async (req, res, next) => {
+  try {
+    res.status(200).json({ status: 'success', payload: await ordersService.trackingByCode(req.params.code) });
+  } catch (error) { next(error); }
+};

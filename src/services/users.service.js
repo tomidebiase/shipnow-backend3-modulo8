@@ -2,7 +2,7 @@ import { usersRepository } from '../repositories/users.repository.js';
 import { parsePagination, paginateItems } from '../utils/pagination.js';
 import { logger } from '../config/logger.js';
 import { USER_ROLES } from '../constants/index.js';
-import { InvalidInputError, UserNotFoundError, DuplicateEmailError } from '../errors/domain-errors.js';
+import { DomainError, InvalidInputError, UserNotFoundError, DuplicateEmailError } from '../errors/domain-errors.js';
 import { assertValidObjectId } from '../utils/object-id.js';
 
 const allowedFields = ['firstName', 'lastName', 'email'];
@@ -78,8 +78,11 @@ export const createUsersService = (repository) => ({
 
   async remove(id) {
     assertValidObjectId(id);
+    const existing = await repository.findById(id);
+    if (!existing) throw new UserNotFoundError();
+    if (existing.documents?.length || await repository.hasRelations(id)) throw new DomainError('USER_CONFLICT');
     const deleted = await repository.deleteById(id);
-    if (!deleted) throw new UserNotFoundError();
+    if (!deleted) throw new DomainError('USER_CONFLICT');
   }
 });
 

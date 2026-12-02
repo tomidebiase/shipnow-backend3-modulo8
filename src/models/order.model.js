@@ -1,10 +1,12 @@
 import mongoose from 'mongoose';
 import { ORDER_STATUS, ORDER_PRIORITY } from '../constants/index.js';
 
+import { trackingCodeFor } from '../utils/tracking-code.js';
 import { fileMetadataSchema } from './file-metadata.schema.js';
 
 const orderSchema = new mongoose.Schema(
   {
+    trackingCode: { type: String, default() { return trackingCodeFor(this._id); }, immutable: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     description: { type: String, required: true, trim: true },
     deliveryAddress: { type: String, required: true, trim: true },
