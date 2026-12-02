@@ -342,27 +342,7 @@ openapiSpec.components.schemas.TrackingEnvio = {
   type: 'object',
   required: ['orderId', 'trackingCode', 'status', 'updatedAt', 'delivery'],
   properties: {
-    orderId: pathId.schema, trackingCode: { type: 'string', pattern: '^SN-[A-F0-9]{24} { type: 'string', enum: Object.values(ORDER_STATUS) },
-    updatedAt: { type: 'string', format: 'date-time' },
-    delivery: { type: 'object', nullable: true, properties: {
-      trackingCode: { type: 'string' }, status: { type: 'string' }, updatedAt: { type: 'string', format: 'date-time' }
-    } }
-  }
-};
-openapiSpec.components.schemas.TrackingEntrega = {
-  type: 'object',
-  properties: { _id: pathId.schema, order: pathId.schema, trackingCode: { type: 'string' }, status: { type: 'string' }, updatedAt: { type: 'string', format: 'date-time' } }
-};
-openapiSpec.paths['/api/orders/{id}/tracking'] = {
-  get: { tags: ['Orders'], summary: 'Consultar seguimiento del envío por identificador', parameters: [pathId],
-    responses: { '200': response('Estado actual del envío y su entrega si existe', success(ref('TrackingEnvio'))), ...orderErrors } }
-};
-openapiSpec.paths['/api/deliveries/tracking/{code}'] = {
-  get: { tags: ['Deliveries'], summary: 'Consultar seguimiento por código de entrega',
-    parameters: [{ name: 'code', in: 'path', required: true, schema: { type: 'string', pattern: '^[A-Za-z0-9-]{1,80}$' } }],
-    responses: { '200': response('Estado actual de la entrega', success(ref('TrackingEntrega'))), '400': error('INVALID_INPUT'), '404': error('DELIVERY_NOT_FOUND'), ...commonErrors } }
-};
- }, status: { type: 'string', enum: Object.values(ORDER_STATUS) },
+    orderId: pathId.schema, trackingCode: { type: 'string', pattern: '^SN-[A-F0-9]{24}$' }, status: { type: 'string', enum: Object.values(ORDER_STATUS) },
     updatedAt: { type: 'string', format: 'date-time' },
     delivery: { type: 'object', nullable: true, properties: {
       trackingCode: { type: 'string' }, status: { type: 'string' }, updatedAt: { type: 'string', format: 'date-time' }
