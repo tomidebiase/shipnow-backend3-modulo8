@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { runtimeEnv } from './runtime-env.js';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,10 +30,10 @@ const outputFormat = winston.format.combine(
 );
 
 export const createAppLogger = ({
-  nodeEnv = process.env.NODE_ENV ?? 'development',
+  nodeEnv = runtimeEnv.nodeEnv,
   logDir = path.join(projectRoot, 'logs'),
   consoleEnabled = nodeEnv === 'development',
-  consoleLevel = process.env.LOG_LEVEL ?? (nodeEnv === 'production' ? 'info' : 'debug'),
+  consoleLevel = runtimeEnv.logLevel(nodeEnv),
   maxsize = LOG_ROTATION.maxsize,
   maxFiles = LOG_ROTATION.maxFiles
 } = {}) => {

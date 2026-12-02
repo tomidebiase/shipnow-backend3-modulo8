@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { runtimeEnv } from '../config/runtime-env.js';
 import { DomainError } from '../errors/domain-errors.js';
 import {
   getMockUsers,
@@ -13,7 +14,7 @@ import {
 const router = Router();
 
 router.use((req, _res, next) => {
-  if (process.env.NODE_ENV === 'production') {
+  if (runtimeEnv.isProduction) {
     return next(new DomainError(req.method === 'GET' ? 'MOCKS_DISABLED' : 'MOCK_SEED_DISABLED'));
   }
   next();

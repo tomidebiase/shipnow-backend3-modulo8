@@ -1,6 +1,7 @@
 import DeliveryModel from '../models/delivery.model.js';
 import OrderModel from '../models/order.model.js';
 import UserModel from '../models/user.model.js';
+import { ORDER_STATUS } from '../constants/index.js';
 import { DomainError } from '../errors/domain-errors.js';
 import { logger } from '../config/logger.js';
 
@@ -27,7 +28,7 @@ export const deliveriesRepository = {
   },
   async create(data) {
     const delivery = await DeliveryModel.create(data);
-    if (!await OrderModel.exists({ _id: data.order, status: 'pending' })) {
+    if (!await OrderModel.exists({ _id: data.order, status: ORDER_STATUS.PENDING })) {
       await DeliveryModel.deleteOne({ _id: delivery._id });
       throw new DomainError('DELIVERY_CONFLICT');
     }

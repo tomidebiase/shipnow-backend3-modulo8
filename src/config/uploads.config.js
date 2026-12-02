@@ -1,4 +1,5 @@
 import multer from 'multer';
+import { runtimeEnv } from './runtime-env.js';
 import path from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -7,7 +8,7 @@ import { logger } from './logger.js';
 import { DomainError } from '../errors/domain-errors.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-export const UPLOADS_ROOT = path.resolve(process.env.UPLOADS_DIR?.trim() || path.join(root, 'uploads'));
+export const UPLOADS_ROOT = path.resolve(runtimeEnv.uploadsDir || path.join(root, 'uploads'));
 export const FILE_MAX_BYTES = 5 * 1024 * 1024;
 export const DOCUMENT_TYPES = Object.freeze(['identity', 'license', 'other']);
 export const ALLOWED_MIME_TYPES = Object.freeze({
